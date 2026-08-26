@@ -138,6 +138,7 @@
 }, merge=salt['grains.filter_by']({
 }, grain='oscodename', merge=salt['grains.filter_by']({
     'Ubuntu': {
+        'pkgs': ['bind9', 'bind9-utils', 'dns-root-data'],
         'log_dir': '/var/log/named',
         'user': 'bind'
     },
