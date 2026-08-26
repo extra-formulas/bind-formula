@@ -100,7 +100,7 @@ bind_local_config:
     - watch_in:
       - service: bind
 
-{% if grains['os_family'] not in ['Arch', 'FreeBSD', 'Gentoo']  %}
+{% if grains['os_family'] not in ['Arch', 'FreeBSD', 'Gentoo'] %}
 bind_default_config:
   file.managed:
     - name: {{ map.default_config }}
@@ -204,29 +204,29 @@ bind_rndc_client_config:
 {%- set views = {False: salt['pillar.get']('bind', {})} %}{# process non-view zones in the same loop #}
 {%- do views.update(salt['pillar.get']('bind:configured_views', {})) %}
 {%- for view, view_data in views|dictsort %}
-{%-   set dash_view = '-' + view if view else '' %}
-{%-   for zone, zone_data in view_data.get('configured_zones', {})|dictsort -%}
-{%-     if 'file' in zone_data %}
-{%-       set file = zone_data.file %}
-{%-       set zone = file|replace(".txt", "") %}
-{%-     else %}
-{%-       set file = salt['pillar.get']("bind:available_zones:" + zone + ":file", false) %}
-{%-     endif %}
-{%-     set zone_records = salt['pillar.get']('bind:available_zones:' + zone + ':records', {}) %}
-{%-     if salt['pillar.get']('bind:available_zones:' + zone + ':generate_reverse') %}
-{%-       do generate_reverse(
+{%- set dash_view = '-' + view if view else '' %}
+{%- for zone, zone_data in view_data.get('configured_zones', {})|dictsort -%}
+{%- if 'file' in zone_data %}
+{%- set file = zone_data.file %}
+{%- set zone = file|replace(".txt", "") %}
+{%- else %}
+{%- set file = salt['pillar.get']("bind:available_zones:" + zone + ":file", false) %}
+{%- endif %}
+{%- set zone_records = salt['pillar.get']('bind:available_zones:' + zone + ':records', {}) %}
+{%- if salt['pillar.get']('bind:available_zones:' + zone + ':generate_reverse') %}
+{%- do generate_reverse(
             zone_records,
             salt['pillar.get']('bind:available_zones:' + zone + ':generate_reverse:net'),
             salt['pillar.get']('bind:available_zones:' + zone + ':generate_reverse:for_zones'),
             salt['pillar.get']('bind:available_zones', {})
           ) %}
-{%-     endif %}
+{%- endif %}
 {# If we define RRs in pillar, we use the internal template to generate the zone file
    otherwise, we fallback to the old behaviour and use the declared file
 #}
-{%-     set zone_source = 'salt://bind/files/zone.jinja' if zone_records != {} else 'salt://' ~ map.zones_source_dir ~ '/' ~ file %}
-{%-     set serial_auto = salt['pillar.get']('bind:available_zones:' + zone + ':soa:serial', '') == 'auto' %}
-{%      if file and zone_data['type'] == 'master' and (zone_data['managed'] is not defined or zone_data['managed']) -%}
+{%- set zone_source = 'salt://bind/files/zone.jinja' if zone_records != {} else 'salt://' ~ map.zones_source_dir ~ '/' ~ file %}
+{%- set serial_auto = salt['pillar.get']('bind:available_zones:' + zone + ':soa:serial', '') == 'auto' %}
+{% if file and zone_data['type'] == 'master' and (zone_data['managed'] is not defined or zone_data['managed']) -%}
 zones{{ dash_view }}-{{ zone }}{{ '.include' if serial_auto else '' }}:
   file.managed:
     - name: {{ zones_directory }}/{{ file }}{{ '.include' if serial_auto else '' }}
@@ -249,6 +249,9 @@ zones{{ dash_view }}-{{ zone }}{{ '.include' if serial_auto else '' }}:
       {% if map.get('zones_directory') %}
       - file: bind_zones_directory
       {% endif %}
+{%- if zone_data.get('create_only', False) %}
+    - replace: False
+{%- endif %}
 
 {% if serial_auto %}
 zones{{ dash_view }}-{{ zone }}:
