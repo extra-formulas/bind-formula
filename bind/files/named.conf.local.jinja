@@ -10,7 +10,7 @@
 {% for key_id, key_data in salt['pillar.get']('bind:configured_keys', {})|dictsort %}
 key {{ key_id }} {
   algorithm {{ key_data['algorithm'] }};
-  secret {{ key_data['secret'] }};
+  secret "{{ key_data['secret'] }}";
 };
 {%- endfor %}
 
