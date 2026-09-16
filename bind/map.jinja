@@ -1,6 +1,6 @@
 {% set map = salt['grains.filter_by']({
     'Debian': {
-        'pkgs': ['bind9', 'bind9utils', 'dns-root-data'],
+        'pkgs': ['bind9', 'bind9-utils', 'dns-root-data'],
         'service': 'bind9',
         'config_source_dir': 'bind/files/debian',
         'zones_source_dir': 'zones',
@@ -138,7 +138,6 @@
 }, merge=salt['grains.filter_by']({
 }, grain='oscodename', merge=salt['grains.filter_by']({
     'Ubuntu': {
-        'pkgs': ['bind9', 'bind9-utils', 'dns-root-data'],
         'log_dir': '/var/log/named',
         'user': 'bind'
     },
