@@ -75,10 +75,12 @@ zone "{{ key }}" {
   zone-statistics yes;
   {%- endif %}
   {%- if args['type'] == "master" -%}
+    {% if args['notify'] is defined %}
     {% if args['notify'] %}
   notify yes;
     {% else %}
   notify no;
+    {%- endif -%}
     {%- endif -%}
   {% else %}
   notify no;
